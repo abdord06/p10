@@ -1,69 +1,85 @@
-from typing import Callable, List, Tuple, Any
+from typing import Any
 
 
-def spell_combiner(spell1: Callable, spell2: Callable) -> Callable:
-    def combined(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
-        result1 = spell1(*args, **kwargs)
-        result2 = spell2(*args, **kwargs)
-        return (result1, result2)
+def spell_combiner(spell1: callable, spell2: callable) -> callable:
+    """
+    Returns a new function that calls both spells with the same arguments
+    and returns a tuple of both results.
+    """
+    def combined(*args: Any, **kwargs: Any) -> tuple:
+        try:
+            result1 = spell1(*args, **kwargs)
+            result2 = spell2(*args, **kwargs)
+            return (result1, result2)
+        except Exception as e:
+            print(f"Spell combination failed: {e}")
+            return (None, None)
 
     return combined
 
 
-def power_amplifier(base_spell: Callable, multiplier: int) -> Callable:
+def power_amplifier(base_spell: callable, multiplier: int) -> callable:
     """
-    Returns a new function that multiplies the base spell's result by
-    a multiplier.
-    Assumes the base spell returns a number.
+    Returns a new function that multiplies the base spell's
+    result by multiplier.
     """
-    def amplified(*args: Any, **kwargs: Any) -> float | int:
-        original_power = base_spell(*args, **kwargs)
-        return original_power * multiplier
+    def amplified(*args: Any, **kwargs: Any) -> Any:
+        try:
+
+            result = base_spell(*args, **kwargs)
+            return result * multiplier
+        except Exception as e:
+            print(f"Amplification failed: {e}")
+            return 0
 
     return amplified
 
 
-def conditional_caster(condition: Callable, spell: Callable) -> Callable:
+def conditional_caster(condition: callable, spell: callable) -> callable:
     """
-    Returns a function that only casts the spell if the condition returns True.
-    If the condition fails, it returns "Spell fizzled".
+    Returns a function that only casts the spell if condition returns True.
     """
-    def cast_if_condition(*args: Any, **kwargs: Any) -> Any:
-        if condition(*args, **kwargs):
-            return spell(*args, **kwargs)
-        return "Spell fizzled"
+    def conditional(*args: Any, **kwargs: Any) -> Any:
+        try:
+            if condition(*args, **kwargs):
+                return spell(*args, **kwargs)
+            return "Spell fizzled"
+        except Exception as e:
+            print(f"Conditional casting failed: {e}")
+            return "Spell fizzled"
 
-    return cast_if_condition
+    return conditional
 
 
-def spell_sequence(spells: List[Callable]) -> Callable:
+def spell_sequence(spells: list[callable]) -> callable:
     """
-    Returns a function that casts all spells in the provided order
-    and returns a list of all spell results.
+    Returns a function that casts all spells in order and returns
+    a list of results.
     """
-    def cast_all(*args: Any, **kwargs: Any) -> List[Any]:
-        return [spell(*args, **kwargs) for spell in spells]
+    def sequence(*args: Any, **kwargs: Any) -> list:
+        results = []
+        for spell in spells:
+            try:
+                results.append(spell(*args, **kwargs))
+            except Exception as e:
+                print(f"A spell in the sequence failed: {e}")
+                results.append(None)
+        return results
 
-    return cast_all
+    return sequence
 
 
 if __name__ == "__main__":
     print("\nTesting spell combiner...")
-
-    def fireball(target: str) -> str:
-        return f"Fireball hits {target}"
-
-    def heal(target: str) -> str:
-        return f"Heals {target}"
+    def fireball(target): return f"Fireball hits {target}"
+    def heal(target): return f"Heals {target}"
 
     combined_spell = spell_combiner(fireball, heal)
     res1, res2 = combined_spell("Dragon")
     print(f"Combined spell result: {res1}, {res2}")
 
     print("\nTesting power amplifier...")
+    def basic_attack(): return 10
 
-    def base_damage() -> int:
-        return 10
-
-    mega_fireball = power_amplifier(base_damage, 3)
-    print(f"Original: {base_damage()}, Amplified: {mega_fireball()}")
+    amplified_attack = power_amplifier(basic_attack, 3)
+    print(f"Original: {basic_attack()}, Amplified: {amplified_attack()}")
